@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Learning GDTC 10: Bóng Rổ (Kết Nối Tri Thức) - VNEDU LMS</title>
+    <!-- Favicon SVG nội tuyến biểu tượng rổ bóng và quả bóng rổ -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Crect x='12' y='8' width='40' height='24' rx='3' fill='none' stroke='%23FFFFFF' stroke-width='3'/%3E%3Crect x='24' y='15' width='16' height='11' fill='none' stroke='%23EA580C' stroke-width='2.5'/%3E%3Cline x1='18' y1='29' x2='46' y2='29' stroke='%23EF4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M21 29l4 11h14l4-11M26 29l2 11M38 29l-2 11' fill='none' stroke='%23CBD5E1' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='46' r='12' fill='%23EA580C' stroke='%23FFF7ED' stroke-width='2'/%3E%3Cpath d='M20.5 46h23M32 34v24M23.5 38c4 4 4 12 0 16M40.5 38c-4 4-4 12 0 16' fill='none' stroke='%230F172A' stroke-width='1.8'/%3E%3C/svg%3E">
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts Inter hỗ trợ tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Cấu hình màu sắc chủ đạo thể thao năng động -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            orange: '#EA580C',
+                            orangeLight: '#FFF7ED',
+                            orangeHover: '#C2410C',
+                            navy: '#0F172A',
+                            navyLight: '#1E293B',
+                            slate: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn mượt mà */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hiệu ứng tương tác cho khu vực sân bóng rổ SVG */
+        .court-zone {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .court-zone:hover {
+            filter: brightness(1.15);
+            stroke-width: 3;
+        }
+        .court-zone.active-zone {
+            fill: rgba(234, 88, 12, 0.45) !important;
+            stroke: #EA580C !important;
+            stroke-width: 3.5 !important;
+        }
+        /* Hiệu ứng chuyển tab mượt */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- Thông báo nổi thay thế alert() -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Hướng dẫn & Tải gói SCORM 1.2 cho VNEDU LMS -->
+    <div id="lms-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+            <div class="bg-court-navy text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="bg-court-orange p-2 rounded-xl text-white font-bold">LMS</span>
+                    <div>
+                        <h3 class="font-bold text-lg">Tích hợp chuẩn SCORM 1.2 - VNEDU LMS</h3>
+                        <p class="text-xs text-slate-300">Đồng bộ tiến độ hoàn thành & điểm kiểm tra tự động</p>
+                    </div>
+                </div>
+                <button onclick="toggleLmsModal(false)" class="text-slate-400 hover:text-white p-2 rounded-lg transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm leading-relaxed">
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-semibold text-orange-900">Trạng thái kết nối SCORM API:</span>
+                        <span id="scorm-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Chế độ xem độc lập (Offline)</span>
+                    </div>
+                    <p class="text-orange-800 text-xs">Khi tải lên VNEDU LMS, hệ thống tự động nhận diện đối tượng <code class="bg-white px-1 py-0.5 rounded">window.API</code> và truyền dữ liệu điểm số <code class="bg-white px-1 py-0.5 rounded">cmi.core.score.raw</code> về sổ điểm.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2">Cách 1: Đóng gói SCORM 1.2 (Khuyên dùng để lấy điểm tự động)</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                        <li>Tải tệp HTML bài giảng này (đặt tên là <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">index.html</code>).</li>
+                        <li>Nhấn nút <strong>Tải tệp imsmanifest.xml</strong> bên dưới.</li>
+                        <li>Nén cả 2 tệp (<code class="bg-slate-100 px-1 rounded">index.html</code> và <code class="bg-slate-100 px-1 rounded">imsmanifest.xml</code>) thành 1 tệp <code class="bg-slate-100 px-1 rounded">.zip</code>.</li>
+                        <li>Trên <strong>VNEDU LMS</strong>, chọn <em>Thêm học liệu &rarr; Bài giảng SCORM</em> và tải tệp <code class="bg-slate-100 px-1 rounded">.zip</code> lên.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2">Cách 2: Nhúng trực tiếp HTML5</h4>
+                    <p class="text-slate-600">Chọn <em>Thêm học liệu &rarr; Bài giảng tự do / Nhúng HTML</em> trên VNEDU LMS và tải trực tiếp tệp <code class="bg-slate-100 px-1 rounded">.html</code> này lên kho học liệu.</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-3 justify-end">
+                    <button onclick="downloadManifestXML()" class="px-4 py-2.5 bg-court-orange hover:bg-court-orangeHover text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Tải tệp imsmanifest.xml
+                    </button>
+                    <button onclick="toggleLmsModal(false)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khung ứng dụng chính -->
+    <div id="app-wrapper" class="min-h-screen flex flex-col">
+        
+        <!-- Header Topbar -->
+        <header class="bg-court-navy text-white shadow-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <!-- Nút mở menu trên mobile + Logo -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200" aria-label="Mở danh sách bài học">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-lg shrink-0">
+                        <!-- Icon quả bóng rổ SVG -->
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M2.2 10.5c5.5 1.5 14.1 1.5 19.6 0"/>
+                            <path d="M2.2 13.5c5.5-1.5 14.1-1.5 19.6 0"/>
+                            <path d="M12 2v20"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-400 border border-orange-500/30">GDTC 10 • KNTT</span>
+                            <span class="hidden sm:inline-block text-xs text-slate-400">E-Learning Tương Tác</span>
+                        </div>
+                        <h1 class="font-bold text-sm sm:text-base text-white truncate max-w-[200px] sm:max-w-md">Môn Bóng Rổ – Kiến Thức Chung & Luật Cơ Bản</h1>
+                    </div>
+                </div>
+
+                <!-- Thanh tiến độ & Nút chức năng -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Tiến độ tổng -->
+                    <div class="hidden md:flex flex-col items-end mr-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-slate-400">Tiến độ học tập:</span>
+                            <span id="header-progress-text" class="font-bold text-orange-400">0%</span>
+                        </div>
+                        <div class="w-32 h-2 bg-slate-800 rounded-full overflow-hidden mt-1">
+                            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Nút Tích hợp VNEDU LMS -->
+                    <button onclick="toggleLmsModal(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
+                        <span class="hidden sm:inline">VNEDU LMS</span>
+                    </button>
+
+                    <!-- Nút Toàn màn hình -->
+                    <button onclick="toggleFullScreen()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Toàn màn hình">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bố cục 2 cột chính -->
+        <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+            
+            <!-- Backdrop cho mobile sidebar -->
+            <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+            <!-- Cột trái: Sidebar Danh sách 7 tiết học & Kiểm tra -->
+            <aside id="lesson-sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-80 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
+                <div class="p-4 border-b border-slate-100 bg-slate-50/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Phân phối 7 tiết lí thuyết</span>
+                        <span id="sidebar-completed-count" class="text-xs font-bold text-court-orange bg-orange-100 px-2 py-0.5 rounded-full">0/7 tiết</span>
+                    </div>
+                </div>
+
+                <!-- Danh sách điều hướng tiết học -->
+                <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-4">
+                    <!-- Nội dung được render tự động bằng JavaScript -->
+                </nav>
+
+                <!-- Thẻ điểm số LMS ở đáy sidebar -->
+                <div class="p-4 border-t border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-semibold text-slate-600">Điểm kiểm tra LMS:</span>
+                        <span id="sidebar-score-badge" class="font-bold text-slate-900">Chưa làm bài</span>
+                    </div>
+                    <button onclick="selectTab('quiz')" class="w-full py-2.5 px-4 rounded-xl bg-court-navy hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Kiểm tra & Đánh giá (15 câu)
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Cột phải: Nội dung bài học chi tiết -->
+            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
+                <div id="main-content-area" class="max-w-4xl w-full mx-auto animate-fade-in">
+                    <!-- Nội dung tiết học hoặc bài kiểm tra được render động tại đây -->
+                </div>
+
+                <!-- Chân trang (Footer) hiển thị thông tin đơn vị -->
+                <footer class="max-w-4xl w-full mx-auto mt-10 pt-5 pb-3 border-t border-slate-200/80 text-center">
+                    <div class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-court-orange shrink-0"></span>
+                        <span>Trường THPT Huỳnh Tấn Phát _ Giáo dục Thể chất 10, Bóng rổ</span>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC: SCORM 1.2 + DỮ LIỆU 7 TIẾT + TƯƠNG TÁC + TRẮC NGHIỆM -->
+    <script>
+        /**
+         * 1. BỘ GIAO TIẾP CHUẨN SCORM 1.2 CHO VNEDU LMS
+         * Tự động tìm kiếm API của hệ thống LMS cha, khởi tạo phiên học,
+         * lưu dữ liệu SuspendData, điểm số và trạng thái hoàn thành.
+         */
+        const SCORM = {
+            api: null,
+            initialized: false,
+            findAPI(win) {
+                let attempts = 0;
+                while ((win.API == null) && (win.parent != null) && (win.parent != win)) {
+                    attempts++;
+                    if (attempts > 10) return null;
+                    win = win.parent;
+                }
+                return win.API || null;
+            },
+            init() {
+                try {
+                    this.api = this.findAPI(window);
+                    if (!this.api && window.opener) {
+                        this.api = this.findAPI(window.opener);
+                    }
+                    if (this.api) {
+                        const res = this.api.LMSInitialize("");
+                        if (res === "true" || res === true) {
+                            this.initialized = true;
+                            const badge = document.getElementById("scorm-status-badge");
+                            if (badge) {
+                                badge.textContent = "Đã kết nối VNEDU LMS (SCORM 1.2)";
+                                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                            }
+                            // Đọc dữ liệu cũ nếu học sinh đã học trước đó
+                            const status = this.api.LMSGetValue("cmi.core.lesson_status");
+                            if (status === "not attempted" || status === "") {
+                                this.api.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                                this.api.LMSCommit("");
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.warn("SCORM Init Fallback (Offline mode):", e);
+                }
+            },
+            syncProgress(completedLessons, score10, isPassed) {
+                try {
+                    const totalLessons = 7;
+                    const allDone = completedLessons.length >= totalLessons && score10 !== null;
+                    if (this.initialized && this.api) {
+                        if (score10 !== null) {
+                            this.api.LMSSetValue("cmi.core.score.min", "0");
+                            this.api.LMSSetValue("cmi.core.score.max", "10");
+                            this.api.LMSSetValue("cmi.core.score.raw", String(score10));
+                        }
+                        if (allDone) {
+                            this.api.LMSSetValue("cmi.core.lesson_status", isPassed ? "passed" : "completed");
+                        } else {
+                            this.api.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                        }
+                        this.api.LMSCommit("");
+                    }
+                } catch (e) {
+                    console.warn("SCORM Sync Error:", e);
+                }
+            },
+            finish() {
+                try {
+                    if (this.initialized && this.api) {
+                        this.api.LMSFinish("");
+                    }
+                } catch (e) {}
+            }
+        };
+
+        window.addEventListener("beforeunload", () => SCORM.finish());
+
+        /**
+         * 2. CƠ SỞ DỮ LIỆU 7 TIẾT HỌC BÁM SÁT SGK GDTC 10 - BÓNG RỔ (KNTT)
+         */
+        const LESSONS_DATA = [
+            {
+                id: 1,
+                part: "Phần một. KIẾN THỨC CHUNG",
+                ppctRef: "Trích Tiết 1 PPCT",
+                title: "Tiết 1: Khái niệm sức khoẻ & Sử dụng các yếu tố tự nhiên",
+                shortTitle: "Tiết 1: Sức khoẻ & Yếu tố tự nhiên",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Hiểu được định nghĩa đầy đủ về sức khoẻ theo Tổ chức Y tế Thế giới (WHO).",
+                    "Nhận biết tác dụng và quy tắc sử dụng 3 yếu tố tự nhiên (ánh sáng, không khí, nước) trong rèn luyện sức khoẻ.",
+                    "Vận dụng đảm bảo điều kiện vệ sinh môi trường sân bãi, dụng cụ tập luyện để phòng tránh chấn thương."
+                ],
+                quickCheck: {
+                    question: "Theo SGK GDTC 10, thời điểm tắm nắng tốt nhất trong ngày là khi nào và không nên tắm nắng quá bao nhiêu phút?",
+                    options: [
+                        "Lúc 6 – 8 giờ sáng, không quá 30 phút",
+                        "Lúc 9 – 11 giờ trưa, không quá 45 phút",
+                        "Lúc 14 – 16 giờ chiều, không quá 60 phút",
+                        "Bất kỳ lúc nào có nắng, tối đa 2 giờ"
+                    ],
+                    correct: 0,
+                    explanation: "Tắm nắng tốt nhất vào buổi sáng lúc 6 – 8 giờ và tránh tắm nắng quá 30 phút để giúp cơ thể hấp thụ calcium và phosphorus mà không gây hại cho da."
+                }
+            },
+            {
+                id: 2,
+                part: "Phần một. KIẾN THỨC CHUNG",
+                ppctRef: "Trích Tiết 2 PPCT",
+                title: "Tiết 2: Dinh dưỡng trong rèn luyện sức khoẻ và phát triển thể chất",
+                shortTitle: "Tiết 2: Dinh dưỡng lứa tuổi THPT",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Nắm vững vai trò và nhu cầu hằng ngày của 5 nhóm chất dinh dưỡng thiết yếu đối với học sinh THPT (16 – 18 tuổi).",
+                    "Hiểu nguyên tắc xây dựng chế độ dinh dưỡng cân đối theo Tháp dinh dưỡng của Viện Dinh dưỡng Quốc gia.",
+                    "Sử dụng công cụ tương tác để tính toán nhu cầu dinh dưỡng hằng ngày phù hợp với bản thân."
+                ],
+                quickCheck: {
+                    question: "Đối với học sinh ở độ tuổi vị thành niên (16 – 18 tuổi), nhu cầu chất bột đường và chất đạm trung bình mỗi ngày là bao nhiêu?",
+                    options: [
+                        "Chất bột đường: 100–150g; Chất đạm: 20–30g",
+                        "Chất bột đường: 300–400g; Chất đạm: 60–70g",
+                        "Chất bột đường: 500–600g; Chất đạm: 120–150g",
+                        "Chất bột đường: 200–250g; Chất đạm: 40–50g"
+                    ],
+                    correct: 1,
+                    explanation: "Theo SGK GDTC 10, lứa tuổi 16–18 cần khoảng 300–400g chất bột đường (chiếm 60–70% năng lượng), 40–50g chất béo và 60–70g chất đạm mỗi ngày."
+                }
+            },
+            {
+                id: 3,
+                part: "Phần hai. THỂ THAO TỰ CHỌN – CHỦ ĐỀ 1",
+                ppctRef: "Bài 1 • Trích Tiết 3 PPCT",
+                title: "Tiết 3: Lịch sử hình thành và phát triển môn Bóng rổ trên thế giới",
+                shortTitle: "Tiết 3: Lịch sử Bóng rổ thế giới",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Biết được nguồn gốc ra đời môn Bóng rổ năm 1891 bởi Tiến sĩ James Naismith.",
+                    "Ghi nhớ các mốc phát triển quan trọng của Bóng rổ thế giới: thành lập FIBA (1932), Olympic (1936), World Cup (1950/1953) và Bóng rổ 3×3 tại Olympic Tokyo 2020."
+                ],
+                quickCheck: {
+                    question: "Môn Bóng rổ được Tiến sĩ James Naismith sáng tạo vào năm nào và tại đâu?",
+                    options: [
+                        "Năm 1895 tại New York, Mỹ",
+                        "Năm 1891 tại Học viện Springfield, bang Massachusetts, Mỹ",
+                        "Năm 1932 tại Geneva, Thụy Sĩ",
+                        "Năm 1936 tại Berlin, Đức"
+                    ],
+                    correct: 1,
+                    explanation: "Tháng 12/1891, Tiến sĩ James Naismith (giáo viên GDTC tại Học viện Springfield, Massachusetts, Mỹ) đã sáng tạo ra môn Bóng rổ với 2 giỏ đựng đào treo cao 10 feet (3,05m) và 13 điều luật cơ bản."
+                }
+            },
+            {
+                id: 4,
+                part: "Phần hai. THỂ THAO TỰ CHỌN – CHỦ ĐỀ 1",
+                ppctRef: "Bài 1 • Trích Tiết 4 PPCT",
+                title: "Tiết 4: Sơ lược lịch sử phát triển môn Bóng rổ ở Việt Nam",
+                shortTitle: "Tiết 4: Lịch sử Bóng rổ Việt Nam",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Trình bày được 4 giai đoạn lịch sử phát triển môn Bóng rổ tại Việt Nam từ những năm 1930 đến nay.",
+                    "Nắm được các cột mốc nổi bật: thành lập Liên đoàn Bóng rổ Việt Nam (VBF - 11/1992), giải nhà nghề VBA (7/2016) và thành tích huy chương tại SEA Games 2019."
+                ],
+                quickCheck: {
+                    question: "Liên đoàn Bóng rổ Việt Nam (VBF) chính thức được đổi tên từ Hội Bóng rổ Việt Nam và gia nhập FIBA vào thời gian nào?",
+                    options: [
+                        "Tháng 11 năm 1992",
+                        "Tháng 7 năm 2016",
+                        "Năm 1955",
+                        "Năm 2009"
+                    ],
+                    correct: 0,
+                    explanation: "Tháng 11/1992, Hội Bóng rổ Việt Nam đổi tên thành Liên đoàn Bóng rổ Việt Nam (VBF) và trở thành thành viên chính thức của FIBA."
+                }
+            },
+            {
+                id: 5,
+                part: "Phần hai. THỂ THAO TỰ CHỌN – CHỦ ĐỀ 1",
+                ppctRef: "Bài 2 • Trích Tiết 12 PPCT",
+                title: "Tiết 5: Sân thi đấu, trang thiết bị, đội bóng và thời gian thi đấu",
+                shortTitle: "Tiết 5: Sân bãi, dụng cụ & Thời gian",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Nắm chính xác thông số kích thước sân thi đấu, khu vực 3 điểm, bảng rổ, vành rổ và bóng thi đấu theo Luật FIBA 2018.",
+                    "Biết quy định về số lượng thành viên đội bóng, số áo hợp lệ, thời gian 4 hiệp chính thức và hiệp phụ."
+                ],
+                quickCheck: {
+                    question: "Theo Luật Bóng rổ FIBA 2018, kích thước sân thi đấu tiêu chuẩn và chiều cao từ mặt sân tới cạnh trên vòng rổ là bao nhiêu?",
+                    options: [
+                        "Sân dài 26m × rộng 14m; Rổ cao 3,00m",
+                        "Sân dài 28m × rộng 15m; Rổ cao 3,05m",
+                        "Sân dài 30m × rộng 16m; Rổ cao 3,10m",
+                        "Sân dài 28m × rộng 15m; Rổ cao 2,95m"
+                    ],
+                    correct: 1,
+                    explanation: "Sân thi đấu tiêu chuẩn có chiều dài 28m, chiều rộng 15m (tính từ mép trong đường biên), vòng rổ cao 3,05m và đường kính trong 45cm."
+                }
+            },
+            {
+                id: 6,
+                part: "Phần hai. THỂ THAO TỰ CHỌN – CHỦ ĐỀ 1",
+                ppctRef: "Bài 2 • Trích Tiết 22, 32 PPCT",
+                title: "Tiết 6: Cách chơi bóng, tính điểm và các luật thời gian / vi phạm",
+                shortTitle: "Tiết 6: Cách tính điểm & Luật vi phạm",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Phân biệt được bóng sống – bóng chết, cách tính 1 điểm, 2 điểm, 3 điểm và quy định hội ý, thay người.",
+                    "Hiểu rõ các luật vi phạm phổ biến: dẫn bóng 2 lần, chạy bước (xác định chân trụ), luật 3 giây, 5 giây, 8 giây, 24 giây và bóng trở về sân sau."
+                ],
+                quickCheck: {
+                    question: "Một đội bóng giành quyền kiểm soát bóng sống ở phần sân sau thì phải đưa bóng qua phần sân trước trong thời gian tối đa bao nhiêu giây?",
+                    options: [
+                        "3 giây",
+                        "5 giây",
+                        "8 giây",
+                        "24 giây"
+                    ],
+                    correct: 2,
+                    explanation: "Theo Điều 28 (Luật 8 giây), đội kiểm soát bóng ở phần sân sau phải đưa bóng sang phần sân trước trong vòng 8 giây."
+                }
+            },
+            {
+                id: 7,
+                part: "Phần hai. THỂ THAO TỰ CHỌN – CHỦ ĐỀ 1",
+                ppctRef: "Bài 2 • Trích Tiết 44 PPCT",
+                title: "Tiết 7: Phạm lỗi và cách xử phạt trong thi đấu Bóng rổ",
+                shortTitle: "Tiết 7: Phạm lỗi & Cách xử phạt",
+                duration: "45 phút tự học",
+                objectives: [
+                    "Hiểu được nguyên tắc hình trụ và nguyên tắc thẳng đứng khi tranh chấp bóng.",
+                    "Phân biệt được các hình thức xử phạt lỗi cá nhân (khi không ném rổ và khi đang ném rổ 1, 2, 3 quả phạt).",
+                    "Ghi nhớ quy định đấu thủ phạm 5 lỗi và xử phạt lỗi đồng đội từ lỗi thứ 4 trong một hiệp."
+                ],
+                quickCheck: {
+                    question: "Khi một đội đã phạm đủ bao nhiêu lỗi đồng đội trong một hiệp đấu thì ở các lỗi cá nhân tiếp theo (với đấu thủ không có động tác ném rổ) sẽ bị phạt 2 quả ném phạt?",
+                    options: [
+                        "Từ lỗi thứ 3 trong một hiệp",
+                        "Từ lỗi thứ 4 trong một hiệp",
+                        "Từ lỗi thứ 5 trong một hiệp",
+                        "Từ lỗi thứ 7 trong cả trận"
+                    ],
+                    correct: 1,
+                    explanation: "Theo Điều 41 (Lỗi đồng đội), khi một đội đã phạm 4 lỗi trong một hiệp đấu, các lỗi cá nhân tiếp theo với đấu thủ không có động tác ném rổ sẽ bị phạt 2 quả ném phạt thay cho phát bóng biên."
+                }
+            }
+        ];
+
+        /**
+         * 3. BỘ CÂU HỎI KIỂM TRA TỔNG HỢP 15 CÂU (ĐỒNG BỘ ĐIỂM VNEDU LMS)
+         */
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Câu 1: Theo Tổ chức Y tế Thế giới (WHO), sức khoẻ là trạng thái hoàn toàn thoải mái về những mặt nào?",
+                options: [
+                    "Chỉ thể chất và không có bệnh tật",
+                    "Thể chất, tinh thần và các mối quan hệ xã hội",
+                    "Thể lực, sức mạnh cơ bắp và chiều cao",
+                    "Tinh thần lạc quan và chế độ ăn uống"
+                ],
+                ans: 1,
+                exp: "WHO định nghĩa sức khoẻ là trạng thái hoàn toàn thoải mái cả về thể chất, tinh thần và các mối quan hệ xã hội."
+            },
+            {
+                q: "Câu 2: Vì sao tắm nước lại kích thích mạnh mẽ sự điều tiết của hệ thần kinh trung ương và nâng cao sức đề kháng?",
+                options: [
+                    "Vì nước truyền nhiệt nhanh hơn không khí từ 25 – 28 lần",
+                    "Vì nước làm giảm trọng lượng cơ thể xuống 50%",
+                    "Vì nước cung cấp trực tiếp vitamin D qua da",
+                    "Vì tắm nước giúp tiêu hao 1000 kcal mỗi 10 phút"
+                ],
+                ans: 0,
+                exp: "Nước truyền nhiệt nhanh hơn không khí từ 25 – 28 lần, tác động co giãn mạch máu và kích thích điều tiết thần kinh trung ương. Nên tắm 10–15 phút ở 24–30°C."
+            },
+            {
+                q: "Câu 3: Khi tập luyện tắm không khí vào buổi sáng, thời gian ban đầu nên thực hiện bao lâu và tăng dần như thế nào?",
+                options: [
+                    "Ban đầu 5 phút, tăng 5 phút mỗi ngày, tối đa 1 giờ",
+                    "Ban đầu 15 phút, tăng dần 5 phút mỗi tuần, tối đa không quá 2 giờ",
+                    "Ban đầu 30 phút, tăng 10 phút mỗi tuần, tối đa 3 giờ",
+                    "Ban đầu 60 phút liên tục ngoài trời lạnh"
+                ],
+                ans: 1,
+                exp: "Ban đầu tắm không khí khoảng 15 phút vào buổi sáng, sau đó tăng dần 5 phút mỗi tuần và tối đa không quá 2 giờ."
+            },
+            {
+                q: "Câu 4: Chất dinh dưỡng nào là nguồn cung cấp năng lượng chính cho cơ thể, chiếm 60 – 70% tổng năng lượng bữa ăn của học sinh THPT?",
+                options: [
+                    "Chất đạm (Protein)",
+                    "Chất béo (Lipid)",
+                    "Chất bột đường (Carbohydrate)",
+                    "Chất xơ và vi chất"
+                ],
+                ans: 2,
+                exp: "Chất bột đường chiếm 60 – 70% tổng năng lượng trong các bữa ăn (khoảng 300 – 400g/ngày cho lứa tuổi vị thành niên)."
+            },
+            {
+                q: "Câu 5: 1 gam chất béo cung cấp bao nhiêu năng lượng và có vai trò gì đối với các vitamin?",
+                options: [
+                    "4 kcal; giúp hấp thụ vitamin B và C",
+                    "9 kcal; giúp cơ thể hấp thụ các vitamin tan trong dầu (A, D, E, K)",
+                    "7 kcal; tổng hợp collagen cho xương",
+                    "9 kcal; ngăn ngừa hoàn toàn bệnh thiếu máu"
+                ],
+                ans: 1,
+                exp: "1g chất béo tạo ra 9 kcal và giúp cơ thể hấp thụ các vitamin tan trong dầu như A, D, E, K."
+            },
+            {
+                q: "Câu 6: Ai là người sáng tạo ra môn Bóng rổ và bộ 13 điều luật cơ bản đầu tiên vào năm 1891?",
+                options: [
+                    "William G. Morgan",
+                    "Tiến sĩ James Naismith",
+                    "Pierre de Coubertin",
+                    "David Stern"
+                ],
+                ans: 1,
+                exp: "Tiến sĩ James Naismith (giáo viên GDTC tại Học viện Springfield, Mỹ) sáng tạo ra môn Bóng rổ năm 1891."
+            },
+            {
+                q: "Câu 7: Tấm bảng phía sau rổ được Naismith bổ sung vào năm 1895 nhằm mục đích gì?",
+                options: [
+                    "Để tăng độ khó khi ném bóng từ xa",
+                    "Để bảo vệ rổ khỏi sự tác động của các cổ động viên đứng trên ban công khán đài",
+                    "Để gắn đồng hồ đếm ngược 24 giây",
+                    "Để phân biệt sân nhà và sân khách"
+                ],
+                ans: 1,
+                exp: "Năm 1895, bảng rổ được lắp thêm để ngăn các cổ động viên cuồng nhiệt đứng trên ban công khán đài tác động đẩy bóng vào rổ giúp đội nhà."
+            },
+            {
+                q: "Câu 8: Môn Bóng rổ dành cho nam chính thức được đưa vào chương trình thi đấu của Thế vận hội (Olympic) lần đầu tiên vào năm nào?",
+                options: [
+                    "Năm 1904 tại St. Louis (Mỹ)",
+                    "Năm 1932 tại Los Angeles (Mỹ)",
+                    "Năm 1936 tại Olympic Berlin (Đức)",
+                    "Năm 1950 tại Argentina"
+                ],
+                ans: 2,
+                exp: "Năm 1936 tại Olympic lần thứ XI ở Berlin (Đức), bóng rổ nam chính thức được đưa vào chương trình thi đấu với 21 nước tham dự."
+            },
+            {
+                q: "Câu 9: Giải Bóng rổ chuyên nghiệp Việt Nam (VBA) được thành lập vào tháng 7 năm 2016 với bao nhiêu câu lạc bộ tham dự mùa đầu tiên?",
+                options: [
+                    "4 câu lạc bộ",
+                    "5 câu lạc bộ (Saigon Heat, Hanoi Buffaloes, Cantho Catfish, Danang Dragons, HCMC Wings)",
+                    "6 câu lạc bộ",
+                    "8 câu lạc bộ"
+                ],
+                ans: 1,
+                exp: "VBA thành lập tháng 7/2016 với 5 CLB đầu tiên, sau đó bổ sung Thăng Long Warriors (2017) và Nha Trang Dolphins (2020)."
+            },
+            {
+                q: "Câu 10: Theo Luật Bóng rổ FIBA 2018, bán kính đường cung khu vực 3 điểm và kích thước bảng rổ tiêu chuẩn là bao nhiêu?",
+                options: [
+                    "Đường 3 điểm: 6,25m; Bảng rổ: 1,8m × 1,2m",
+                    "Đường 3 điểm: 6,75m; Bảng rổ: 1,8m × 1,05m",
+                    "Đường 3 điểm: 7,24m; Bảng rổ: 1,8m × 1,05m",
+                    "Đường 3 điểm: 6,75m; Bảng rổ: 1,6m × 1,00m"
+                ],
+                ans: 1,
+                exp: "Khoảng cách đường 3 điểm là 6,75m tính từ tâm chiếu của rổ; bảng rổ tiêu chuẩn rộng 1,8m và cao 1,05m."
+            },
+            {
+                q: "Câu 11: Thời gian thi đấu chính thức của một trận Bóng rổ theo luật FIBA là bao lâu?",
+                options: [
+                    "2 hiệp, mỗi hiệp 20 phút, nghỉ giữa trận 10 phút",
+                    "4 hiệp, mỗi hiệp 10 phút; nghỉ giữa hiệp 1-2 và 3-4 là 2 phút, nghỉ giữa trận 15 phút",
+                    "4 hiệp, mỗi hiệp 12 phút, nghỉ giữa các hiệp 5 phút",
+                    "3 hiệp, mỗi hiệp 15 phút, hiệp phụ 3 phút"
+                ],
+                ans: 1,
+                exp: "Mỗi trận gồm 4 hiệp × 10 phút. Nghỉ giữa hiệp 1-2, 3-4 và trước hiệp phụ là 2 phút; nghỉ giữa hiệp 2-3 (giữa trận) là 15 phút; hiệp phụ 5 phút."
+            },
+            {
+                q: "Câu 12: Số lượng thành viên tối đa của một đội bóng rổ đăng ký thi đấu và các số áo được phép sử dụng là gì?",
+                options: [
+                    "Tối đa 10 người; số áo từ 4 đến 15",
+                    "Tối đa 12 người (5 chính thức trên sân); số áo 0, 00 và từ 1 đến 99",
+                    "Tối đa 15 người; số áo từ 1 đến 50",
+                    "Tối đa 12 người; số áo bất kỳ từ 00 đến 999"
+                ],
+                ans: 1,
+                exp: "Mỗi đội không quá 12 thành viên (5 người thi đấu trên sân), chỉ được dùng số áo 0, 00 và từ 1 đến 99."
+            },
+            {
+                q: "Câu 13: Trong thi đấu Bóng rổ, một đấu thủ đang cầm bóng bị kèm sát không được giữ bóng quá bao nhiêu giây?",
+                options: [
+                    "3 giây",
+                    "5 giây",
+                    "8 giây",
+                    "24 giây"
+                ],
+                ans: 1,
+                exp: "Theo Điều 27, đấu thủ giữ bóng bị kèm sát trong 5 giây phải chuyền, ném rổ hoặc dẫn bóng. Khi phát bóng biên hoặc ném phạt cũng không được cầm bóng quá 5 giây."
+            },
+            {
+                q: "Câu 14: Một đấu thủ đang thực hiện động tác ném rổ ở khu vực 2 điểm bị đối phương phạm lỗi và bóng KHÔNG vào rổ thì được xử phạt như thế nào?",
+                options: [
+                    "Phát bóng biên gần vị trí phạm lỗi",
+                    "Được thực hiện 2 quả ném phạt",
+                    "Được thực hiện 1 quả ném phạt",
+                    "Được thực hiện 3 quả ném phạt"
+                ],
+                ans: 1,
+                exp: "Phạm lỗi với người đang ném rổ khu vực 2 điểm không thành công sẽ bị phạt 2 quả ném phạt (nếu khu vực 3 điểm thì 3 quả; nếu bóng vào rổ thì tính điểm + 1 quả phạt)."
+            },
+            {
+                q: "Câu 15: Trong một trận đấu, một đấu thủ đã phạm tổng cộng bao nhiêu lỗi (lỗi cá nhân hoặc lỗi kĩ thuật) thì buộc phải rời khỏi trận đấu ngay lập tức?",
+                options: [
+                    "3 lỗi",
+                    "4 lỗi",
+                    "5 lỗi",
+                    "6 lỗi"
+                ],
+                ans: 2,
+                exp: "Theo Điều 40, đấu thủ phạm đủ 5 lỗi (cá nhân hoặc kĩ thuật) phải rời sân ngay và được thay thế trong thời gian 30 giây."
+            }
+        ];
+
+        /**
+         * 4. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
+         */
+        let state = {
+            currentTab: 1, // 1..7 hoặc 'quiz'
+            completedLessons: JSON.parse(localStorage.getItem('gdtc10_br_completed') || '[]'),
+            quickAnswers: JSON.parse(localStorage.getItem('gdtc10_br_quick') || '{}'),
+            quizAnswers: {},
+            quizSubmitted: false,
+            quizScore: localStorage.getItem('gdtc10_br_score') ? parseFloat(localStorage.getItem('gdtc10_br_score')) : null,
+            activeCourtZone: 'full'
+        };
+
+        function saveState() {
+            localStorage.setItem('gdtc10_br_completed', JSON.stringify(state.completedLessons));
+            localStorage.setItem('gdtc10_br_quick', JSON.stringify(state.quickAnswers));
+            if (state.quizScore !== null) {
+                localStorage.setItem('gdtc10_br_score', String(state.quizScore));
+            }
+            updateProgressUI();
+            const isPassed = state.quizScore !== null && state.quizScore >= 5.0;
+            SCORM.syncProgress(state.completedLessons, state.quizScore, isPassed);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-900 text-white border-emerald-700'
+                : 'bg-court-navy text-white border-slate-700';
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-orange-400'}"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast("Trình duyệt đang chặn chế độ toàn màn hình tự động.", "info");
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function toggleLmsModal(show) {
+            const modal = document.getElementById('lms-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleMobileSidebar(force) {
+            const sidebar = document.getElementById('lesson-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const nextState = typeof force === 'boolean' ? force : !isOpen;
+            if (nextState) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        /**
+         * TẠO VÀ TẢI TỆP imsmanifest.xml CHUẨN SCORM 1.2 CHO VNEDU LMS
+         */
+        function downloadManifestXML() {
+            const xmlContent = `<?xml version="1.0" standalone="no" ?>
+<manifest identifier="VNEDU_GDTC10_BONGRO_KNTT" version="1.0"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="VNEDU_ORG">
+    <organization identifier="VNEDU_ORG">
+      <title>GDTC 10 - Bóng rổ (Kết nối tri thức với cuộc sống)</title>
+      <item identifier="ITEM_1" identifierref="RES_1" isvisible="true">
+        <title>Bài giảng E-Learning: Kiến thức chung &amp; Lịch sử, Luật Bóng rổ</title>
+        <adlcp:masteryscore>5</adlcp:masteryscore>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES_1" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+    </resource>
+  </resources>
+</manifest>`;
+            const blob = new Blob([xmlContent], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'imsmanifest.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Đã tải tệp imsmanifest.xml! Hãy nén chung với tệp HTML thành .zip để tải lên VNEDU LMS.");
+        }
+
+        /**
+         * 5. RENDER SIDEBAR & THANH TIẾN ĐỘ
+         */
+        function updateProgressUI() {
+            const totalItems = 8; // 7 tiết + 1 bài kiểm tra
+            const doneCount = state.completedLessons.length + (state.quizScore !== null ? 1 : 0);
+            const percent = Math.round((doneCount / totalItems) * 100);
+
+            document.getElementById('header-progress-text').textContent = `${percent}%`;
+            document.getElementById('header-progress-bar').style.width = `${percent}%`;
+            document.getElementById('sidebar-completed-count').textContent = `${state.completedLessons.length}/7 tiết`;
+
+            const scoreBadge = document.getElementById('sidebar-score-badge');
+            if (state.quizScore !== null) {
+                scoreBadge.textContent = `${state.quizScore}/10 điểm`;
+                scoreBadge.className = state.quizScore >= 5 ? "font-bold text-emerald-600" : "font-bold text-rose-600";
+            }
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            const part1 = LESSONS_DATA.filter(l => l.id <= 2);
+            const part2 = LESSONS_DATA.filter(l => l.id >= 3);
+
+            const renderGroup = (groupTitle, items) => `
+                <div>
+                    <div class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${groupTitle}</div>
+                    <div class="space-y-1">
+                        ${items.map(lesson => {
+                            const isActive = state.currentTab === lesson.id;
+                            const isDone = state.completedLessons.includes(lesson.id);
+                            return `
+                                <button onclick="selectTab(${lesson.id})"
+                                    class="w-full text-left px-3 py-2.5 rounded-xl transition flex items-start gap-2.5 group ${isActive ? 'bg-orange-50 text-court-orange font-semibold ring-1 ring-orange-200' : 'hover:bg-slate-50 text-slate-700'}">
+                                    <span class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${isDone ? 'bg-emerald-500 text-white' : (isActive ? 'bg-court-orange text-white' : 'bg-slate-200 text-slate-600')}">
+                                        ${isDone ? '✓' : lesson.id}
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs leading-snug line-clamp-2">${lesson.shortTitle}</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">${lesson.ppctRef}</div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            nav.innerHTML = renderGroup("Phần 1: Kiến thức chung (2 tiết)", part1) +
+                            renderGroup("Phần 2: Chủ đề 1 – Bóng rổ (5 tiết)", part2);
+        }
+
+        function selectTab(tabId) {
+            state.currentTab = tabId;
+            toggleMobileSidebar(false);
+            renderSidebar();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function markLessonComplete(lessonId) {
+            if (!state.completedLessons.includes(lessonId)) {
+                state.completedLessons.push(lessonId);
+                saveState();
+                showToast(`Đã hoàn thành Tiết ${lessonId}! Tiến độ đã lưu lên LMS.`);
+            }
+            if (lessonId < 7) {
+                selectTab(lessonId + 1);
+            } else {
+                selectTab('quiz');
+            }
+        }
+
+        /**
+         * 6. NỘI DUNG TƯƠNG TÁC CHUYÊN BIỆT CHO TỪNG TIẾT HỌC
+         */
+        function getLessonRichBody(lessonId) {
+            switch (lessonId) {
+                case 1:
+                    return `
+                        <!-- Định nghĩa WHO -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">Khái niệm về sức khoẻ (Theo Tổ chức Y tế Thế giới – WHO)</h3>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border-l-4 border-court-orange">
+                                <strong>Sức khoẻ</strong> là một trạng thái hoàn toàn thoải mái cả về <strong>thể chất</strong>, <strong>tinh thần</strong> và <strong>các mối quan hệ xã hội</strong>, chứ không chỉ đơn thuần là không có bệnh tật hay thương tật.
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-100">
+                                    <div class="font-bold text-orange-900 text-sm mb-1">1. Sức khoẻ thể chất</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Sự dẻo dai, khoẻ mạnh của cơ bắp, khả năng chống chọi bệnh tật và chịu đựng điều kiện bất lợi từ môi trường tự nhiên.</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100">
+                                    <div class="font-bold text-sky-900 text-sm mb-1">2. Sức khoẻ tinh thần</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Tinh thần lạc quan, tích cực, thoải mái, biết cách đương đầu với những khó khăn, căng thẳng, mệt mỏi trong cuộc sống.</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                    <div class="font-bold text-emerald-900 text-sm mb-1">3. Sức khoẻ xã hội</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Có mối quan hệ bạn bè tốt đẹp, hoà nhập tích cực với mọi người, được gia đình, nhà trường và xã hội chấp nhận.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 yếu tố tự nhiên -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">II</span>
+                                <h3 class="font-bold text-lg text-slate-900">Sử dụng các yếu tố tự nhiên để rèn luyện sức khoẻ</h3>
+                            </div>
+                            <p class="text-sm text-slate-600">Tập luyện TDTT kết hợp ánh sáng, không khí, nước giúp hệ thần kinh trung ương thích nghi với sự thay đổi thời tiết, tăng sức đề kháng phòng chống cảm, sốt. Cần tăng dần mức độ để cơ thể kịp thích nghi:</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Tắm nắng -->
+                                <div class="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5 flex flex-col justify-between">
+                                    <div>
+                                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold mb-3">☀️ 1. Tắm nắng</div>
+                                        <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+                                            <li><strong>Thời điểm vàng:</strong> Buổi sáng lúc <strong>6 – 8 giờ</strong>, tránh nắng gắt hoặc quá yếu.</li>
+                                            <li><strong>Thời lượng:</strong> Không quá <strong>30 phút</strong>; tốt nhất là kết hợp vận động nhẹ dưới nắng.</li>
+                                            <li><strong>Tác dụng:</strong> Giúp cơ thể hấp thụ <em>calcium</em> & <em>phosphorus</em> giúp xương chắc khoẻ, giảm đau cơ, tăng miễn dịch.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Tắm không khí -->
+                                <div class="rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-5 flex flex-col justify-between">
+                                    <div>
+                                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold mb-3">🍃 2. Tắm không khí</div>
+                                        <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+                                            <li><strong>Thời điểm:</strong> Buổi sáng (vận động ngoài trời, dã ngoại, nơi không khí lưu thông).</li>
+                                            <li><strong>Thời lượng:</strong> Ban đầu <strong>15 phút</strong>, tăng dần <strong>5 phút/tuần</strong>, tối đa <strong>2 giờ</strong>.</li>
+                                            <li><strong>Nguyên tắc:</strong> Từ không khí ấm áp &rarr; lạnh vừa &rarr; lạnh; mặc ít quần áo để da tiếp xúc không khí.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Tắm nước -->
+                                <div class="rounded-2xl border border-blue-200 bg-gradient-to-b from-blue-50 to-white p-5 flex flex-col justify-between">
+                                    <div>
+                                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold mb-3">💧 3. Tắm nước</div>
+                                        <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+                                            <li><strong>Cơ chế:</strong> Nước truyền nhiệt nhanh hơn không khí <strong>25 – 28 lần</strong>, kích thích co giãn mạch máu & thần kinh trung ương.</li>
+                                            <li><strong>Cách thực hiện:</strong> Mỗi lần <strong>10 – 15 phút</strong> ở nhiệt độ vừa phải <strong>24 – 30°C</strong>.</li>
+                                            <li><strong>Lưu ý:</strong> Không tắm nước lạnh ngay khi cơ thể vừa tập luyện nặng đang ra nhiều mồ hôi.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900">
+                                <strong>Vệ sinh môi trường tập luyện Bóng rổ:</strong> Tập nơi thoáng mát, trong lành; sân bằng phẳng, sạch sẽ, không trơn trượt; bóng, bảng, trụ rổ vững chắc và an toàn để phòng tránh chấn thương.
+                            </div>
+                        </div>
+                    `;
+
+                case 2:
+                    return `
+                        <!-- 5 nhóm chất dinh dưỡng cho lứa tuổi 16-18 -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">5 Nhóm chất dinh dưỡng thiết yếu cho lứa tuổi THPT (16 – 18 tuổi)</h3>
+                            </div>
+                            <p class="text-sm text-slate-600">Ở tuổi 16 – 18, cơ thể phát triển rất nhanh về chiều cao, cân nặng và biến đổi tâm sinh lí nên cần cung cấp đầy đủ, cân đối các nhóm chất:</p>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-court-navy text-white">
+                                            <th class="p-3 rounded-tl-xl">Nhóm chất</th>
+                                            <th class="p-3">Nhu cầu tuổi 16–18</th>
+                                            <th class="p-3">Vai trò chính</th>
+                                            <th class="p-3 rounded-tr-xl">Nguồn thực phẩm</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 border border-slate-200">
+                                        <tr class="bg-white">
+                                            <td class="p-3 font-bold text-amber-700">1. Chất bột đường<br><span class="text-[11px] font-normal text-slate-500">(Carbohydrate)</span></td>
+                                            <td class="p-3 font-semibold">300 – 400 g/ngày<br><span class="text-xs text-slate-500">(60–70% năng lượng)</span></td>
+                                            <td class="p-3 text-slate-600">Nguồn cung cấp năng lượng chính cho hoạt động học tập và vận động thể thao.</td>
+                                            <td class="p-3 text-slate-600">Gạo, ngũ cốc, bột mì, khoai, sắn, các loại đậu.</td>
+                                        </tr>
+                                        <tr class="bg-slate-50/60">
+                                            <td class="p-3 font-bold text-orange-700">2. Chất béo<br><span class="text-[11px] font-normal text-slate-500">(Lipid)</span></td>
+                                            <td class="p-3 font-semibold">40 – 50 g/ngày<br><span class="text-xs text-slate-500">(1g tạo ra 9 kcal)</span></td>
+                                            <td class="p-3 text-slate-600">Cung cấp năng lượng cao, giúp hấp thụ vitamin tan trong dầu (A, D, E, K), tham gia đông máu tự nhiên.</td>
+                                            <td class="p-3 text-slate-600">Dầu thực vật, dầu vừng, bơ, trứng, mỡ cá, mỡ động vật.</td>
+                                        </tr>
+                                        <tr class="bg-white">
+                                            <td class="p-3 font-bold text-rose-700">3. Chất đạm<br><span class="text-[11px] font-normal text-slate-500">(Protein)</span></td>
+                                            <td class="p-3 font-semibold">60 – 70 g/ngày</td>
+                                            <td class="p-3 text-slate-600">Xây dựng hệ cơ xương, tái tạo tế bào, tạo kháng thể chống bệnh truyền nhiễm.</td>
+                                            <td class="p-3 text-slate-600">Thịt, cá, trứng, sữa, tôm, cua, các loại đậu.</td>
+                                        </tr>
+                                        <tr class="bg-slate-50/60">
+                                            <td class="p-3 font-bold text-sky-700">4. Vi chất dinh dưỡng</td>
+                                            <td class="p-3 font-semibold">Hàm lượng nhỏ nhưng bắt buộc mỗi ngày</td>
+                                            <td class="p-3 text-slate-600"><strong>Vitamin A</strong> (sáng mắt, đẹp da), <strong>C</strong> (tổng hợp collagen), <strong>E</strong> (chống oxi hoá). Khoáng <strong>Ca, Fe, Zn, I</strong> phòng loãng xương, thiếu máu, bướu cổ.</td>
+                                            <td class="p-3 text-slate-600">Rau xanh, trái cây tươi, hải sản, sữa, muối i-ốt.</td>
+                                        </tr>
+                                        <tr class="bg-white">
+                                            <td class="p-3 font-bold text-emerald-700">5. Chất xơ</td>
+                                            <td class="p-3 font-semibold">Vừa đủ hằng ngày</td>
+                                            <td class="p-3 text-slate-600">Hỗ trợ tiêu hoá, phòng táo bón, hạn chế béo phì & bệnh tim mạch (không ăn quá nhiều gây cản hấp thụ dưỡng chất).</td>
+                                            <td class="p-3 text-slate-600">Rau xanh, củ, quả tươi, ngũ cốc nguyên hạt.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Công cụ tương tác tính nhu cầu dinh dưỡng học sinh THPT -->
+                        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-lg space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Phòng thực hành tương tác</span>
+                                    <h3 class="font-bold text-lg">Công cụ ước tính Nhu cầu Dinh dưỡng Vận động (16 – 18 tuổi)</h3>
+                                </div>
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full text-slate-300">Chuẩn Tháp Dinh Dưỡng</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Giới tính</label>
+                                    <select id="nutri-gender" onchange="calculateNutrition()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                                        <option value="male">Nam sinh (16 – 18 tuổi)</option>
+                                        <option value="female">Nữ sinh (16 – 18 tuổi)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Cân nặng hiện tại (kg)</label>
+                                    <input id="nutri-weight" type="number" min="35" max="120" value="58" oninput="calculateNutrition()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Mức độ tập Bóng rổ</label>
+                                    <select id="nutri-activity" onchange="calculateNutrition()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                                        <option value="light">Học chính khoá (2 tiết/tuần)</option>
+                                        <option value="moderate" selected>Tập luyện CLB (3–4 buổi/tuần)</option>
+                                        <option value="high">Đội tuyển thi đấu (hằng ngày)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="nutri-result" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                                <!-- Kết quả render tự động -->
+                            </div>
+                        </div>
+                    `;
+
+                case 3:
+                    return `
+                        <!-- Câu chuyện ra đời 1891 -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">Sự ra đời của môn Bóng rổ (Năm 1891)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                                <div class="md:col-span-2 space-y-3 text-sm text-slate-600 leading-relaxed">
+                                    <p>Vào tháng 12 năm <strong>1891</strong>, tại <strong>Học viện Springfield</strong> (bang Massachusetts, Mỹ), Tiến sĩ <strong>James Naismith</strong> (1861–1939) – một giáo viên Giáo dục thể chất – đã sáng tạo ra trò chơi vận động trong nhà giúp sinh viên có thể tập luyện trong mùa đông khắc nghiệt.</p>
+                                    <ul class="space-y-1.5 text-xs sm:text-sm">
+                                        <li>• <strong>Dụng cụ ban đầu:</strong> Dùng quả bóng đá và treo 2 chiếc <strong>giỏ đựng đào</strong> lên ban công nhà thể dục ở độ cao <strong>10 feet (3,05 m)</strong> – chiều cao này được giữ nguyên đến ngày nay.</li>
+                                        <li>• <strong>Cải tiến năm 1895:</strong> Lắp thêm <strong>tấm bảng phía sau rổ</strong> để ngăn các cổ động viên đứng trên ban công tác động đẩy bóng vào rổ giúp đội mình.</li>
+                                        <li>• <strong>Luật lệ & Tên gọi:</strong> Naismith soạn <strong>13 điều luật cơ bản</strong> đầu tiên và các sinh viên đã đặt tên môn thể thao này là <strong>"Basketball" (Bóng rổ)</strong>.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-5 text-center space-y-2">
+                                    <div class="w-16 h-16 mx-auto rounded-full bg-court-orange text-white flex items-center justify-center text-2xl font-extrabold shadow">1891</div>
+                                    <div class="font-bold text-slate-900 text-sm">TS. James Naismith</div>
+                                    <div class="text-xs text-slate-600">Cha đẻ của môn Bóng rổ thế giới</div>
+                                    <div class="pt-2 border-t border-orange-200/70 text-xs font-semibold text-court-orange">Độ cao rổ chuẩn: 10 feet = 3,05m</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dòng thời gian tương tác Bóng rổ thế giới -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">II</span>
+                                <h3 class="font-bold text-lg text-slate-900">Dòng thời gian phát triển Bóng rổ thế giới</h3>
+                            </div>
+                            <div class="relative pl-6 border-l-2 border-orange-300 space-y-4">
+                                ${[
+                                    { year: "1894", title: "Xuất bản luật thi đấu chính thức đầu tiên tại Mỹ", desc: "Bắt đầu lan rộng sang Nhật Bản, Trung Quốc, Philippines, châu Âu và Nam Mỹ." },
+                                    { year: "1904", title: "Thi đấu biểu diễn tại Olympic lần thứ III (St. Louis, Mỹ)", desc: "Tổ chức thi đấu tại Đại hội thể thao toàn nước Mỹ và biểu diễn Olympic." },
+                                    { year: "18/06/1932", title: "Thành lập Liên đoàn Bóng rổ Quốc tế (FIBA)", desc: "Ra đời với 8 quốc gia thành viên sáng lập và ban hành điều luật thi đấu quốc tế thống nhất." },
+                                    { year: "1936", title: "Chính thức thi đấu tại Thế vận hội Olympic Berlin (Đức)", desc: "21 quốc gia tham dự nội dung nam với sự góp mặt của TS. James Naismith; đội tuyển Mỹ giành HCV." },
+                                    { year: "1948", title: "Sáng tạo Bóng rổ Mini (8–12 tuổi) & Kĩ thuật ném 1 tay", desc: "FIBA mở rộng lên 50 nước; kĩ thuật ném 1 tay nâng điểm trung bình trận đấu từ 20–30 lên 50–60 điểm." },
+                                    { year: "1950 & 1953", title: "Giải Vô địch Bóng rổ Thế giới (World Cup) đầu tiên", desc: "Giải nam tổ chức năm 1950 tại Argentina (chủ nhà vô địch); giải nữ năm 1953 tại Chile (Mỹ vô địch)." },
+                                    { year: "09/06/2017", title: "IOC đưa Bóng rổ 3×3 vào Olympic Tokyo 2020", desc: "Đánh dấu bước phát triển bùng nổ của thể thức Bóng rổ đường phố 3×3 trên đấu trường Thế vận hội." },
+                                    { year: "2021", title: "FIBA đạt 215 liên đoàn quốc gia thành viên", desc: "Trở thành một trong những môn thể thao phổ biến nhất hành tinh trên cả 5 châu lục." }
+                                ].map(item => `
+                                    <div class="relative bg-slate-50 hover:bg-orange-50/60 transition rounded-xl p-4 border border-slate-200/80">
+                                        <span class="absolute -left-[33px] top-4 w-4 h-4 rounded-full bg-court-orange ring-4 ring-white"></span>
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <span class="px-2.5 py-0.5 rounded-md bg-court-navy text-white text-xs font-bold">${item.year}</span>
+                                            <h4 class="font-bold text-sm text-slate-900">${item.title}</h4>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+
+                case 4:
+                    return `
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">4 Giai đoạn phát triển môn Bóng rổ tại Việt Nam</h3>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Bóng rổ du nhập vào Việt Nam từ khoảng những năm <strong>1930</strong> tại các thành phố lớn như <strong>Hà Nội, Nam Định, Huế và Sài Gòn</strong>. Quá trình phát triển chia làm 4 giai đoạn lịch sử:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold">Giai đoạn 1: Trước năm 1945</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Thời kì Pháp thuộc – Phong trào hạn chế</h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Do chính sách thống trị của thực dân Pháp và chế độ phong kiến kìm hãm, bóng rổ chưa thể phát triển rộng rãi, chỉ có một số ít người trong quân đội và học sinh tập luyện theo sở thích.</p>
+                                </div>
+
+                                <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Giai đoạn 2: Từ năm 1945 – 1954</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Thời kì kháng chiến chống Pháp</h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Sau Cách mạng tháng Tám, Đảng, Chính phủ và Bác Hồ kêu gọi toàn dân tập luyện TDTT nâng cao sức khoẻ. Tuy nhiên do chiến tranh kháng chiến nên phong trào bóng rổ vẫn chưa có điều kiện phát triển.</p>
+                                </div>
+
+                                <div class="p-5 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">Giai đoạn 3: Từ năm 1955 – 1978</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Khôi phục & Thành lập Hội Bóng rổ Việt Nam</h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Phát triển mạnh trong quân đội, sinh viên, học sinh tại Hà Nội, Hải Phòng, Nam Định, Quảng Ninh. Thành lập <strong>Hội Bóng rổ Việt Nam</strong> tổ chức giải hạng A, B; tiêu biểu có đội <strong>Quân đội (Thể Công), Bưu điện, Quảng Ninh</strong> tham gia thi đấu quốc tế khối XHCN.</p>
+                                </div>
+
+                                <div class="p-5 rounded-2xl border border-orange-200 bg-orange-50/60 space-y-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-court-orange text-white text-xs font-bold">Giai đoạn 4: Từ năm 1978 – 2021</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Hội nhập quốc tế & Chuyên nghiệp hoá (VBF – VBA)</h4>
+                                    <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                                        <li>• <strong>Tháng 11/1992:</strong> Đổi tên thành <strong>Liên đoàn Bóng rổ Việt Nam (VBF)</strong> và gia nhập FIBA.</li>
+                                        <li>• <strong>Năm 2009:</strong> Tuyển nữ Việt Nam giành <strong>HCĐ Bóng rổ 3×3</strong> tại Asian Indoor Games III tổ chức ở Hà Nội.</li>
+                                        <li>• <strong>Tháng 7/2016:</strong> Thành lập <strong>Giải Bóng rổ chuyên nghiệp Việt Nam (VBA)</strong> với 5 CLB đầu tiên (Saigon Heat, Hanoi Buffaloes, Cantho Catfish, Danang Dragons, HCMC Wings), sau thêm Thăng Long Warriors (2017) & Nha Trang Dolphins (2020).</li>
+                                        <li>• <strong>Năm 2019:</strong> Tuyển Việt Nam giành <strong>2 HCĐ tại SEA Games 30</strong> (nội dung 5×5 nam và 3×3 nam).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                case 5:
+                    return `
+                        <!-- Sơ đồ sân bóng rổ tương tác SVG -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                    <div>
+                                        <h3 class="font-bold text-lg text-slate-900">Sơ đồ Sân thi đấu Bóng rổ Tương tác (Luật FIBA 2018)</h3>
+                                        <p class="text-xs text-slate-500">Bấm vào từng khu vực trên sân để xem thông số kĩ thuật chi tiết</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SVG Sân bóng rổ chuẩn tỉ lệ 28m x 15m -->
+                            <div class="bg-slate-900 p-4 rounded-2xl">
+                                <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[340px] mx-auto select-none">
+                                    <!-- Mặt sân chính 28m x 15m -->
+                                    <rect id="zone-full" onclick="selectCourtZone('full')" x="20" y="15" width="560" height="290" rx="4" fill="#d97706" stroke="#ffffff" stroke-width="3" class="court-zone active-zone"/>
+                                    
+                                    <!-- Vạch giữa sân & Vòng tròn trung tâm -->
+                                    <line x1="300" y1="15" x2="300" y2="305" stroke="#ffffff" stroke-width="2.5"/>
+                                    <circle id="zone-center" onclick="selectCourtZone('center')" cx="300" cy="160" r="36" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="2.5" class="court-zone"/>
+
+                                    <!-- Khu vực 3 điểm bên trái -->
+                                    <path id="zone-three" onclick="selectCourtZone('three')" d="M 20 42 L 78 42 A 135 135 0 0 1 78 278 L 20 278 Z" fill="rgba(251,191,36,0.25)" stroke="#ffffff" stroke-width="2.5" class="court-zone"/>
+                                    <!-- Khu vực 3 điểm bên phải -->
+                                    <path onclick="selectCourtZone('three')" d="M 580 42 L 522 42 A 135 135 0 0 0 522 278 L 580 278 Z" fill="rgba(251,191,36,0.25)" stroke="#ffffff" stroke-width="2.5" class="court-zone"/>
+
+                                    <!-- Khu vực giới hạn (Hình chữ nhật dưới rổ) bên trái -->
+                                    <rect id="zone-paint" onclick="selectCourtZone('paint')" x="20" y="112" width="116" height="96" fill="#0f172a" fill-opacity="0.55" stroke="#ffffff" stroke-width="2.5" class="court-zone"/>
+                                    <!-- Khu vực giới hạn bên phải -->
+                                    <rect onclick="selectCourtZone('paint')" x="464" y="112" width="116" height="96" fill="#0f172a" fill-opacity="0.55" stroke="#ffffff" stroke-width="2.5" class="court-zone"/>
+
+                                    <!-- Vòng tròn ném phạt -->
+                                    <circle cx="136" cy="160" r="36" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+                                    <circle cx="464" cy="160" r="36" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+
+                                    <!-- Bảng rổ & Vòng rổ trái -->
+                                    <g id="zone-hoop" onclick="selectCourtZone('hoop')" class="court-zone">
+                                        <line x1="44" y1="142" x2="44" y2="178" stroke="#ffffff" stroke-width="4"/>
+                                        <circle cx="53" cy="160" r="6" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                                        <!-- Bảng rổ & Vòng rổ phải -->
+                                        <line x1="556" y1="142" x2="556" y2="178" stroke="#ffffff" stroke-width="4"/>
+                                        <circle cx="547" cy="160" r="6" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                                    </g>
+
+                                    <!-- Nhãn kích thước trực quan -->
+                                    <text x="300" y="317" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">Chiều dài sân: 28 m</text>
+                                    <text x="12" y="160" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold" transform="rotate(-90 12 160)">Rộng: 15 m</text>
+                                </svg>
+
+                                <!-- Bảng thông số tương tác phía dưới sân -->
+                                <div id="court-info-panel" class="mt-3 bg-slate-800 border border-slate-700 rounded-xl p-4 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase text-orange-400">Thông số đang chọn</span>
+                                        <h4 id="court-zone-title" class="font-bold text-base">Sân thi đấu tiêu chuẩn (Điều 2)</h4>
+                                        <p id="court-zone-desc" class="text-xs text-slate-300 mt-0.5">Mặt phẳng cứng, không chướng ngại vật. Chiều dài 28 m × chiều rộng 15 m (tính từ mép trong của đường biên).</p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5 shrink-0">
+                                        <button onclick="selectCourtZone('full')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-orange-600 text-xs font-medium transition">Toàn sân</button>
+                                        <button onclick="selectCourtZone('three')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-orange-600 text-xs font-medium transition">Vạch 3 điểm</button>
+                                        <button onclick="selectCourtZone('paint')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-orange-600 text-xs font-medium transition">Khu giới hạn</button>
+                                        <button onclick="selectCourtZone('hoop')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-orange-600 text-xs font-medium transition">Bảng & Rổ</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trang thiết bị, Đội bóng & Thời gian thi đấu -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                                <div class="text-xs font-bold uppercase text-court-orange">Điều 3 • Trang thiết bị</div>
+                                <h4 class="font-bold text-base text-slate-900">Bảng rổ, Rổ & Bóng</h4>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>Bảng rổ:</strong> Rộng <strong>1,8 m</strong> × cao <strong>1,05 m</strong>.</li>
+                                    <li>• <strong>Vòng rổ:</strong> Cao <strong>3,05 m</strong> so với mặt sân; đường kính trong <strong>45 cm</strong>.</li>
+                                    <li>• <strong>Bóng rổ:</strong> Bóng <strong>số 7</strong> cho nam (đường kính 24–24,5 cm); bóng <strong>số 6</strong> cho nữ (23–24 cm).</li>
+                                    <li>• <strong>Thiết bị khác:</strong> Đồng hồ thi đấu, đồng hồ 24 giây, bảng điểm, biên bản.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                                <div class="text-xs font-bold uppercase text-sky-600">Điều 4 • Đội bóng</div>
+                                <h4 class="font-bold text-base text-slate-900">Nhân sự & Số áo hợp lệ</h4>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>Đội hình thi đấu:</strong> Mỗi đội có <strong>5 đấu thủ chính thức</strong> trên sân.</li>
+                                    <li>• <strong>Danh sách đăng ký:</strong> Tối đa <strong>12 thành viên</strong> (bao gồm cả đội trưởng).</li>
+                                    <li>• <strong>Trang phục & Số áo:</strong> Số in rõ trước ngực và sau lưng, tương phản màu áo. Chỉ dùng số <strong>0, 00 và từ 1 đến 99</strong>.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                                <div class="text-xs font-bold uppercase text-emerald-600">Điều 8 • Thời gian</div>
+                                <h4 class="font-bold text-base text-slate-900">4 Hiệp & Hiệp phụ</h4>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>Thời gian chính thức:</strong> <strong>4 hiệp</strong>, mỗi hiệp <strong>10 phút</strong>.</li>
+                                    <li>• <strong>Nghỉ giữa hiệp 1–2 & 3–4:</strong> <strong>2 phút</strong> (trước hiệp phụ cũng nghỉ 2 phút).</li>
+                                    <li>• <strong>Nghỉ giữa trận (hiệp 2–3):</strong> <strong>15 phút</strong>.</li>
+                                    <li>• <strong>Hiệp phụ:</strong> Mỗi hiệp phụ <strong>5 phút</strong> cho đến khi phân định thắng thua.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+
+                case 6:
+                    return `
+                        <!-- Tính điểm, Hội ý, Thay người -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">Cách chơi bóng, Tính điểm, Hội ý & Thay người</h3>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-xl bg-orange-50 border border-orange-200">
+                                    <div class="text-xs font-bold text-court-orange uppercase mb-1">Tính điểm (Điều 16)</div>
+                                    <ul class="text-xs text-slate-700 space-y-1">
+                                        <li>• <strong>1 điểm:</strong> Ném phạt thành công.</li>
+                                        <li>• <strong>2 điểm:</strong> Ném vào rổ từ khu vực 2 điểm.</li>
+                                        <li>• <strong>3 điểm:</strong> Ném vào rổ từ ngoài vạch 6,75m.</li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+                                    <div class="text-xs font-bold text-sky-700 uppercase mb-1">Hội ý (Điều 18)</div>
+                                    <ul class="text-xs text-slate-700 space-y-1">
+                                        <li>• Thời gian mỗi lần: <strong>không quá 1 phút</strong>.</li>
+                                        <li>• Nửa đầu (H1+H2): <strong>2 lần</strong>.</li>
+                                        <li>• Nửa sau (H3+H4): <strong>3 lần</strong>.</li>
+                                        <li>• Mỗi hiệp phụ: <strong>1 lần</strong>.</li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <div class="text-xs font-bold text-emerald-700 uppercase mb-1">Cách chơi (Điều 13)</div>
+                                    <p class="text-xs text-slate-700 leading-relaxed">Chỉ chơi bằng <strong>tay</strong>. Cố tình đá, chặn bằng chân hoặc đấm bóng là phạm luật (vô tình chạm chân không phạm luật).</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-purple-50 border border-purple-200">
+                                    <div class="text-xs font-bold text-purple-700 uppercase mb-1">Thay người (Điều 19)</div>
+                                    <p class="text-xs text-slate-700 leading-relaxed">Thay 1 hoặc nhiều người khi bóng chết, đồng hồ thi đấu dừng và trọng tài đã báo bàn thư kí.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bộ thẻ mô phỏng các luật thời gian & vi phạm (Điều 24 - 30) -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">II</span>
+                                <h3 class="font-bold text-lg text-slate-900">Các Luật Thời Gian & Vi Phạm Cơ Bản (Điều 24 – 30)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${[
+                                    { badge: "Điều 24 • Dẫn bóng 2 lần", title: "Cấm dẫn bóng lần thứ hai", desc: "Sau khi kết thúc lần dẫn bóng thứ nhất (cầm bóng bằng 2 tay hoặc để bóng nghỉ trên tay), đấu thủ không được dẫn bóng lại trừ khi bóng đã chạm đối phương hoặc sau một cú ném rổ." },
+                                    { badge: "Điều 25 • Chạy bước", title: "Di chuyển chân trụ trái luật", desc: "Khi cầm bóng sống trên sân: Nếu đứng 2 chân, nhấc 1 chân lên thì chân còn lại là chân trụ. Khi dẫn bóng/nhảy bắt bóng tiếp đất 1 chân thì chân đó là chân trụ; tiếp đất đồng thời 2 chân thì nhấc chân nào lên, chân kia là chân trụ." },
+                                    { badge: "Điều 26 • Luật 3 giây", title: "Khu vực giới hạn (Hình chữ nhật)", desc: "Đấu thủ của đội đang kiểm soát bóng sống ở phần sân trước không được đứng trong khu vực giới hạn của đối phương liên tục quá <strong>3 giây</strong> khi đồng hồ đang chạy." },
+                                    { badge: "Điều 27 • Luật 5 giây", title: "Đấu thủ bị kèm sát / Phát biên", desc: "Đấu thủ giữ bóng bị đối phương kèm sát trong <strong>5 giây</strong> phải chuyền, ném hoặc dẫn bóng. Khi phát bóng biên hoặc ném phạt cũng không được giữ bóng quá <strong>5 giây</strong>." },
+                                    { badge: "Điều 28 • Luật 8 giây", title: "Đưa bóng qua phần sân trước", desc: "Đội giành quyền kiểm soát bóng sống ở phần sân sau phải đưa bóng sang phần sân trước trong vòng <strong>8 giây</strong>." },
+                                    { badge: "Điều 29 & 30 • 24s & Về sân sau", title: "Thời gian tấn công & Bóng về sân sau", desc: "Đội kiểm soát bóng sống phải thực hiện cú ném rổ chạm vành trong vòng <strong>24 giây</strong>. Khi đã đưa bóng sang sân trước thì không được đưa bóng trở về sân sau trái luật." }
+                                ].map(rule => `
+                                    <div class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/70 transition space-y-1.5">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-court-navy text-orange-400 text-[11px] font-bold">${rule.badge}</span>
+                                        <h4 class="font-bold text-sm text-slate-900">${rule.title}</h4>
+                                        <p class="text-xs text-slate-600 leading-relaxed">${rule.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+
+                case 7:
+                    return `
+                        <!-- Nguyên tắc hình trụ & thẳng đứng -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">I</span>
+                                <h3 class="font-bold text-lg text-slate-900">Nguyên tắc va chạm: Hình trụ & Thẳng đứng (Điều 33)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <h4 class="font-bold text-sm text-court-orange">1. Nguyên tắc hình trụ</h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Là khoảng không gian hình trụ tưởng tượng của đấu thủ trên mặt sân (bao gồm cả khoảng không phía trên), được giới hạn bởi:</p>
+                                    <ul class="text-xs text-slate-700 space-y-1 font-medium">
+                                        <li>• Phía trước: <strong>Bàn tay</strong></li>
+                                        <li>• Phía sau: <strong>Mông</strong></li>
+                                        <li>• Hai bên: <strong>Mép ngoài cánh tay và chân</strong></li>
+                                    </ul>
+                                </div>
+                                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <h4 class="font-bold text-sm text-sky-700">2. Nguyên tắc thẳng đứng</h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Mỗi đấu thủ có quyền chiếm giữ một vị trí hình trụ hợp lệ trên sân mà đối phương chưa chiếm giữ.</p>
+                                    <p class="text-xs text-slate-700 leading-relaxed font-medium">Ngay khi một đấu thủ rời khỏi vị trí thẳng đứng (hình trụ) của mình và va chạm cơ thể với đối phương đang giữ vị trí thẳng đứng thì <strong>đấu thủ rời vị trí phải chịu trách nhiệm về sự va chạm</strong>.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lỗi cá nhân, 5 lỗi và Lỗi đồng đội -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-orange-100 text-court-orange font-bold flex items-center justify-center">II</span>
+                                <h3 class="font-bold text-lg text-slate-900">Lỗi cá nhân, Luật 5 lỗi & Xử phạt lỗi đồng đội</h3>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-orange-50/70 border border-orange-200 space-y-3">
+                                <h4 class="font-bold text-sm text-slate-900">1. Lỗi cá nhân & Cách xử phạt (Điều 34)</h4>
+                                <p class="text-xs text-slate-600">Là lỗi va chạm trái luật với đối phương (ôm, giữ, níu kéo, xô đẩy, ngáng chân...):</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="bg-white p-3.5 rounded-xl border border-orange-200">
+                                        <div class="font-bold text-slate-900 mb-1">A. Đối phương KHÔNG có động tác ném rổ:</div>
+                                        <p class="text-slate-600">Đội không phạm lỗi được <strong>phát bóng biên</strong> ở gần vị trí xảy ra lỗi (trừ khi đã chạm mốc lỗi đồng đội).</p>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-xl border border-orange-200">
+                                        <div class="font-bold text-slate-900 mb-1">B. Đối phương ĐANG thực hiện động tác ném rổ:</div>
+                                        <ul class="text-slate-600 space-y-1">
+                                            <li>• Bóng vào rổ: <strong>Tính điểm + 1 quả ném phạt</strong>.</li>
+                                            <li>• Khu vực 2 điểm không vào: <strong>2 quả ném phạt</strong>.</li>
+                                            <li>• Khu vực 3 điểm không vào: <strong>3 quả ném phạt</strong>.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
+                                    <span class="text-xs font-extrabold text-rose-700 uppercase">Điều 40 • Đấu thủ phạm 5 lỗi</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Rời sân ngay lập tức</h4>
+                                    <p class="text-xs text-slate-700 leading-relaxed">Đấu thủ phạm đủ <strong>5 lỗi</strong> (gồm lỗi cá nhân hoặc lỗi kĩ thuật) sẽ được trọng tài thông báo và phải <strong>rời khỏi trận đấu ngay</strong>, đồng thời phải được thay thế trong vòng <strong>30 giây</strong>.</p>
+                                </div>
+                                <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                                    <span class="text-xs font-extrabold text-amber-800 uppercase">Điều 41 • Lỗi đồng đội</span>
+                                    <h4 class="font-bold text-sm text-slate-900">Mốc 4 lỗi trong một hiệp</h4>
+                                    <p class="text-xs text-slate-700 leading-relaxed">Khi một đội đã phạm đủ <strong>4 lỗi đồng đội trong một hiệp đấu</strong>, tất cả các lỗi cá nhân tiếp theo với đấu thủ không có động tác ném rổ sẽ bị xử phạt <strong>2 quả ném phạt</strong> thay cho phát bóng biên (trừ lỗi tấn công).</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            }
+        }
+
+        /**
+         * TƯƠNG TÁC SƠ ĐỒ SÂN BÓNG RỔ (TIẾT 5)
+         */
+        function selectCourtZone(zone) {
+            const zonesInfo = {
+                full: {
+                    title: "Sân thi đấu tiêu chuẩn (Điều 2)",
+                    desc: "Mặt phẳng cứng, không chướng ngại vật. Chiều dài 28 m × chiều rộng 15 m (tính từ mép trong của đường biên)."
+                },
+                three: {
+                    title: "Khu vực 3 điểm (Bán kính 6,75 m)",
+                    desc: "Toàn bộ phần sân thi đấu nằm ngoài đường cung bán kính 6,75 m tính từ tâm chiếu của vòng rổ. Ném vào rổ từ khu vực này được tính 3 điểm."
+                },
+                paint: {
+                    title: "Khu vực giới hạn & Vạch ném phạt",
+                    desc: "Hình chữ nhật dưới rổ (dài 5,8 m × rộng 4,9 m). Đấu thủ tấn công không được ở trong khu vực này quá 3 giây liên tục. Vạch ném phạt cách mặt sau bảng rổ 5,8 m."
+                },
+                hoop: {
+                    title: "Bảng rổ & Vòng rổ tiêu chuẩn (Điều 3)",
+                    desc: "Bảng rổ rộng 1,8 m × cao 1,05 m. Vành rổ đặt cách mặt sân 3,05 m, đường kính trong của vòng rổ là 45 cm."
+                },
+                center: {
+                    title: "Vòng tròn trung tâm (Bán kính 1,80 m)",
+                    desc: "Nằm chính giữa sân, là nơi trọng tài tung bóng thực hiện nhảy tranh bóng mở đầu hiệp đấu đầu tiên."
+                }
+            };
+
+            document.querySelectorAll('.court-zone').forEach(el => el.classList.remove('active-zone'));
+            const target = document.getElementById(`zone-${zone}`);
+            if (target) target.classList.add('active-zone');
+
+            const info = zonesInfo[zone] || zonesInfo.full;
+            document.getElementById('court-zone-title').textContent = info.title;
+            document.getElementById('court-zone-desc').textContent = info.desc;
+        }
+
+        /**
+         * TƯƠNG TÁC MÁY TÍNH DINH DƯỠNG (TIẾT 2)
+         */
+        function calculateNutrition() {
+            const genderEl = document.getElementById('nutri-gender');
+            const weightEl = document.getElementById('nutri-weight');
+            const activityEl = document.getElementById('nutri-activity');
+            const resultEl = document.getElementById('nutri-result');
+            if (!genderEl || !weightEl || !activityEl || !resultEl) return;
+
+            const gender = genderEl.value;
+            const weight = Math.max(35, Math.min(120, parseFloat(weightEl.value) || 58));
+            const activity = activityEl.value;
+
+            const factorMap = { light: 38, moderate: 43, high: 48 };
+            const genderOffset = gender === 'male' ? 1.05 : 0.95;
+            const totalKcal = Math.round(weight * factorMap[activity] * genderOffset);
+
+            // Tính theo tỉ lệ SGK GDTC 10: Bột đường ~ 65% (4 kcal/g), Đạm ~ 15% (4 kcal/g), Béo ~ 20% (9 kcal/g)
+            const carbGrams = Math.round((totalKcal * 0.65) / 4);
+            const proteinGrams = Math.round((totalKcal * 0.15) / 4);
+            const fatGrams = Math.round((totalKcal * 0.20) / 9);
+
+            resultEl.innerHTML = `
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div class="text-[11px] text-slate-300">Năng lượng khuyến nghị</div>
+                    <div class="text-lg font-extrabold text-orange-400 mt-0.5">${totalKcal.toLocaleString()} kcal</div>
+                    <div class="text-[10px] text-slate-400">Mỗi ngày</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div class="text-[11px] text-slate-300">Chất bột đường (65%)</div>
+                    <div class="text-lg font-extrabold text-amber-300 mt-0.5">${carbGrams} g</div>
+                    <div class="text-[10px] text-slate-400">Chuẩn SGK: 300–400g</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div class="text-[11px] text-slate-300">Chất đạm (15%)</div>
+                    <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${proteinGrams} g</div>
+                    <div class="text-[10px] text-slate-400">Chuẩn SGK: 60–70g</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div class="text-[11px] text-slate-300">Chất béo (20%)</div>
+                    <div class="text-lg font-extrabold text-sky-300 mt-0.5">${fatGrams} g</div>
+                    <div class="text-[10px] text-slate-400">Chuẩn SGK: 40–50g</div>
+                </div>
+            `;
+        }
+
+        /**
+         * XỬ LÝ CÂU HỎI CỦNG CỐ CUỐI MỖI TIẾT
+         */
+        function answerQuickCheck(lessonId, optionIdx) {
+            state.quickAnswers[lessonId] = optionIdx;
+            saveState();
+            renderMainContent();
+        }
+
+        /**
+         * 7. RENDER NỘI DUNG CHÍNH (TIẾT HỌC HOẶC BÀI KIỂM TRA LMS)
+         */
+        function renderMainContent() {
+            const container = document.getElementById('main-content-area');
+
+            if (state.currentTab === 'quiz') {
+                renderQuizSection(container);
+                return;
+            }
+
+            const lesson = LESSONS_DATA.find(l => l.id === state.currentTab) || LESSONS_DATA[0];
+            const isDone = state.completedLessons.includes(lesson.id);
+            const selectedQuick = state.quickAnswers[lesson.id];
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Banner Tiêu đề tiết học -->
+                    <div class="bg-gradient-to-r from-court-navy via-slate-800 to-slate-900 rounded-2xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10 space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-court-orange text-white text-xs font-bold">${lesson.part}</span>
+                                <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200 text-xs font-medium">${lesson.ppctRef}</span>
+                                <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200 text-xs font-medium">⏱ ${lesson.duration}</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold leading-snug">${lesson.title}</h2>
+                        </div>
+                    </div>
+
+                    <!-- Mục tiêu, yêu cầu cần đạt -->
+                    <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-5">
+                        <div class="flex items-center gap-2 font-bold text-court-orange text-sm uppercase tracking-wide mb-2.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            Mục tiêu, yêu cầu cần đạt
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-slate-700">
+                            ${lesson.objectives.map(obj => `<li class="flex items-start gap-2"><span class="text-court-orange font-bold">✓</span><span>${obj}</span></li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Nội dung kiến thức chi tiết & tương tác -->
+                    ${getLessonRichBody(lesson.id)}
+
+                    <!-- Câu hỏi củng cố nhanh cuối tiết -->
+                    <div class="bg-white rounded-2xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold uppercase">Củng cố kiến thức Tiết ${lesson.id}</span>
+                            ${selectedQuick !== undefined ? `<span class="text-xs font-bold ${selectedQuick === lesson.quickCheck.correct ? 'text-emerald-600' : 'text-rose-600'}">${selectedQuick === lesson.quickCheck.correct ? 'Chính xác!' : 'Chưa chính xác'}</span>` : ''}
+                        </div>
+                        <p class="font-bold text-sm sm:text-base text-slate-900">${lesson.quickCheck.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${lesson.quickCheck.options.map((opt, idx) => {
+                                let btnClass = "border-slate-200 hover:border-court-orange hover:bg-orange-50/40 text-slate-700";
+                                if (selectedQuick !== undefined) {
+                                    if (idx === lesson.quickCheck.correct) {
+                                        btnClass = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
+                                    } else if (idx === selectedQuick) {
+                                        btnClass = "border-rose-500 bg-rose-50 text-rose-900";
+                                    }
+                                }
+                                return `
+                                    <button onclick="answerQuickCheck(${lesson.id}, ${idx})"
+                                        class="text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2.5 ${btnClass}">
+                                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${selectedQuick !== undefined ? `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                                <strong>Giải thích:</strong> ${lesson.quickCheck.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Thanh điều hướng cuối tiết -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="selectTab(${Math.max(1, lesson.id - 1)})" ${lesson.id === 1 ? 'disabled' : ''}
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                            &larr; Tiết trước
+                        </button>
+
+                        <button onclick="markLessonComplete(${lesson.id})"
+                            class="px-6 py-3 rounded-xl bg-court-orange hover:bg-court-orangeHover text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+                            <span>${isDone ? 'Đã hoàn thành • Tiếp tục' : 'Hoàn thành Tiết ' + lesson.id + ' & Tiếp tục'}</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (lesson.id === 2) {
+                calculateNutrition();
+            }
+        }
+
+        /**
+         * 8. RENDER PHẦN KIỂM TRA & ĐÁNH GIÁ 15 CÂU (LMS)
+         */
+        function selectQuizOption(qIdx, optIdx) {
+            if (state.quizSubmitted) return;
+            state.quizAnswers[qIdx] = optIdx;
+            renderMainContent();
+        }
+
+        function submitFinalQuiz() {
+            const answeredCount = Object.keys(state.quizAnswers).length;
+            if (answeredCount < QUIZ_QUESTIONS.length) {
+                showToast(`Bạn mới trả lời ${answeredCount}/${QUIZ_QUESTIONS.length} câu. Hãy hoàn thành tất cả câu hỏi trước khi nộp bài!`, "info");
+                return;
+            }
+
+            let correctCount = 0;
+            QUIZ_QUESTIONS.forEach((item, idx) => {
+                if (state.quizAnswers[idx] === item.ans) correctCount++;
+            });
+
+            const score10 = Math.round((correctCount / QUIZ_QUESTIONS.length) * 10 * 10) / 10;
+            state.quizScore = score10;
+            state.quizSubmitted = true;
+            saveState();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Đã nộp bài! Điểm của bạn: ${score10}/10 (Đã đồng bộ lên VNEDU LMS).`);
+        }
+
+        function resetQuiz() {
+            state.quizAnswers = {};
+            state.quizSubmitted = false;
+            renderMainContent();
+        }
+
+        function renderQuizSection(container) {
+            const answeredCount = Object.keys(state.quizAnswers).length;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-r from-court-navy to-slate-800 rounded-2xl p-6 text-white shadow-lg">
+                        <span class="px-3 py-1 rounded-full bg-court-orange text-white text-xs font-bold">Đánh giá tổng hợp • SCORM 1.2</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold mt-2">Bài Kiểm Tra Trắc Nghiệm Tổng Hợp (15 Câu)</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Bao quát toàn bộ 7 tiết lí thuyết (Kiến thức chung, Lịch sử Bóng rổ & Luật FIBA 2018). Điểm thang 10 sẽ tự động lưu vào sổ điểm VNEDU LMS.</p>
+                    </div>
+
+                    ${state.quizSubmitted ? `
+                        <div class="bg-white rounded-2xl p-6 border-2 ${state.quizScore >= 5 ? 'border-emerald-500' : 'border-rose-500'} shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold uppercase ${state.quizScore >= 5 ? 'text-emerald-600' : 'text-rose-600'}">
+                                    ${state.quizScore >= 5 ? '🎉 Đạt yêu cầu hoàn thành khoá học' : '⚠️ Chưa đạt (Cần đạt từ 5.0 điểm trở lên)'}
+                                </div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Điểm số: ${state.quizScore} / 10 điểm</div>
+                                <p class="text-xs text-slate-500 mt-1">Dữ liệu điểm đã được ghi nhận và gửi về hệ thống quản lí học tập VNEDU LMS.</p>
+                            </div>
+                            <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-court-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+                                Làm lại bài kiểm tra
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 flex items-center justify-between text-xs sm:text-sm">
+                            <span class="text-slate-600">Tiến độ làm bài: <strong class="text-court-orange">${answeredCount}/${QUIZ_QUESTIONS.length} câu</strong></span>
+                            <span class="text-slate-500">Mỗi câu đúng = 0,67 điểm</span>
+                        </div>
+                    `}
+
+                    <div class="space-y-4">
+                        ${QUIZ_QUESTIONS.map((item, qIdx) => {
+                            const userAns = state.quizAnswers[qIdx];
+                            return `
+                                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                    <p class="font-bold text-sm sm:text-base text-slate-900">${item.q}</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        ${item.options.map((opt, optIdx) => {
+                                            let cls = "border-slate-200 hover:border-orange-300 text-slate-700";
+                                            if (state.quizSubmitted) {
+                                                if (optIdx === item.ans) cls = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
+                                                else if (optIdx === userAns) cls = "border-rose-500 bg-rose-50 text-rose-900";
+                                            } else if (userAns === optIdx) {
+                                                cls = "border-court-orange bg-orange-50 text-court-orange font-semibold ring-1 ring-orange-300";
+                                            }
+                                            return `
+                                                <button onclick="selectQuizOption(${qIdx}, ${optIdx})"
+                                                    class="text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${cls}">
+                                                    <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + optIdx)}</span>
+                                                    <span>${opt}</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    ${state.quizSubmitted ? `
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                                            <strong>Giải thích đáp án:</strong> ${item.exp}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${!state.quizSubmitted ? `
+                        <div class="flex justify-end pt-2">
+                            <button onclick="submitFinalQuiz()" class="px-8 py-3.5 rounded-xl bg-court-orange hover:bg-court-orangeHover text-white font-bold text-sm shadow-lg transition">
+                                Nộp bài & Chấm điểm LMS (${answeredCount}/${QUIZ_QUESTIONS.length})
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener('DOMContentLoaded', () => {
+            SCORM.init();
+            updateProgressUI();
+            renderMainContent();
+        });
+    </script>
+</body>
+</html>
